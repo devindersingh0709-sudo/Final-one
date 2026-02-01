@@ -1,0 +1,1566 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Anu, I made a website for you with love</title>
+  <meta property="og:title" content="Anu, I made a website for you with love" />
+  <meta property="og:description" content="A warm, interactive little website made with love for Anu." />
+  <meta property="og:type" content="website" />
+
+  <!-- Optional: if you host the image publicly, set og:image to a real URL.
+       Example: https://your-site.netlify.app/couple.jpg
+  -->
+  <!-- <meta property="og:image" content="https://your-site.netlify.app/couple.jpg" /> -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#fbf6ef;
+      --ink:#111827;
+      --muted: rgba(17,24,39,0.72);
+      --card: rgba(255,255,255,0.82);
+      --stroke: rgba(0,0,0,0.08);
+      --shadow: 0 18px 60px rgba(0,0,0,0.09);
+      --shadow2: 0 12px 26px rgba(0,0,0,0.07);
+      --yes:#22c55e;
+      --no:#ef4444;
+      --accent: rgba(17,24,39,0.06);
+      --ring: rgba(17,24,39,0.30);
+      --gold: rgba(199, 155, 71, 0.34);
+      --gold2: rgba(199, 155, 71, 0.18);
+    }
+
+    *{ box-sizing:border-box; }
+    html{ scroll-behavior:smooth; }
+
+    body{
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255, 221, 235, 0.32), transparent 55%),
+        radial-gradient(circle at 80% 10%, rgba(210, 245, 255, 0.30), transparent 60%),
+        radial-gradient(circle at 50% 92%, rgba(255, 241, 214, 0.38), transparent 60%),
+        var(--bg);
+      overflow-x:hidden;
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      html{ scroll-behavior:auto; }
+      .heart, .cursor, .piece, .loader, .pulseOnce, .scrollHint, h1::after{ animation:none !important; }
+      .heart{ display:none; }
+      .reveal{ transition:none !important; }
+    }
+
+    .hearts{
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .heart{
+      position:absolute;
+      bottom:-80px;
+      opacity: 0.55;
+      transform: translate3d(0,0,0);
+      animation: floatUp linear forwards;
+      will-change: transform, opacity;
+    }
+    @keyframes floatUp{
+      0%{
+        transform: translate3d(var(--drift), 0, 0) scale(var(--scale)) rotate(var(--rot));
+        opacity: 0;
+      }
+      18%{ opacity: var(--op); }
+      100%{
+        transform: translate3d(calc(var(--drift) * -1), -120vh, 0)
+          scale(calc(var(--scale) + 0.18))
+          rotate(calc(var(--rot) + 30deg));
+        opacity: 0;
+      }
+    }
+
+    .nav{
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:center;
+      padding:10px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.70);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--stroke);
+      box-shadow: var(--shadow2);
+      max-width: min(92vw, 980px);
+    }
+    .nav a{
+      text-decoration:none;
+      color: var(--ink);
+      font-weight: 650;
+      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      border: 1px solid var(--stroke);
+      user-select:none;
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+    .nav a:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 10px 18px rgba(0,0,0,0.08);
+      background: rgba(17,24,39,0.07);
+    }
+    .nav a:focus-visible{
+      outline: 3px solid var(--ring);
+      outline-offset: 2px;
+    }
+
+    section{
+      min-height: 100vh;
+      display:grid;
+      place-items:center;
+      padding: 92px 18px 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .wrap{
+      width: min(880px, 95vw);
+      display:grid;
+      gap: 14px;
+    }
+
+    .card{
+      background: var(--card);
+      border: 1px solid var(--stroke);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      padding: 28px 22px;
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+      transition: transform 220ms ease, box-shadow 220ms ease;
+    }
+    .card:hover{
+      transform: translateY(-2px);
+      box-shadow: 0 22px 70px rgba(0,0,0,0.10);
+    }
+
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:-40%;
+      background:
+        radial-gradient(circle at 20% 18%, rgba(255,255,255,0.35), transparent 42%),
+        radial-gradient(circle at 80% 0%, rgba(255,255,255,0.28), transparent 44%),
+        radial-gradient(circle at 50% 96%, rgba(0,0,0,0.06), transparent 52%);
+      pointer-events:none;
+      opacity: 0.55;
+    }
+
+    .card::after{
+      content:"";
+      position:absolute;
+      inset: -1px;
+      border-radius: 26px;
+      pointer-events:none;
+      background: linear-gradient(135deg, var(--gold), transparent 35%, transparent 65%, var(--gold2));
+      opacity: 0.18;
+      mix-blend-mode: multiply;
+    }
+
+    .pageEmojis{
+      display:flex;
+      justify-content:center;
+      gap: 10px;
+      flex-wrap:wrap;
+      margin-bottom: 8px;
+      user-select:none;
+      position: relative;
+      z-index: 2;
+    }
+    .pageEmojis span{
+      font-size: 16px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.72);
+      border: 1px solid var(--stroke);
+      box-shadow: var(--shadow2);
+    }
+
+    h1{
+      margin: 8px 0 12px;
+      font-family: Fraunces, ui-serif, Georgia, serif;
+      font-size: clamp(26px, 3.8vw, 44px);
+      letter-spacing: -0.02em;
+      font-weight: 800;
+      position: relative;
+      z-index: 2;
+      display:inline-block;
+    }
+    h1::after{
+      content:"";
+      position:absolute;
+      left:-40%;
+      top:0;
+      height:100%;
+      width: 40%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.65), transparent);
+      transform: skewX(-18deg);
+      opacity: 0;
+      pointer-events:none;
+      animation: shine 3.6s ease-in-out infinite;
+    }
+    @keyframes shine{
+      0%,72%{ left:-40%; opacity: 0; }
+      78%{ opacity: 0.75; }
+      88%{ left: 120%; opacity: 0; }
+      100%{ opacity: 0; }
+    }
+
+    .subtle{
+      color: var(--muted);
+      font-size: clamp(14px, 2.2vw, 17px);
+      margin: 0;
+      line-height: 1.65;
+      font-weight: 520;
+      position: relative;
+      z-index: 2;
+    }
+
+    .emoji{
+      font-size: 58px;
+      line-height: 1;
+      filter: drop-shadow(0 8px 14px rgba(0,0,0,0.06));
+      margin-bottom: 8px;
+      user-select:none;
+      cursor: pointer;
+      position: relative;
+      z-index: 2;
+    }
+
+    .divider{
+      margin: 18px auto 0;
+      width: min(520px, 92%);
+      height: 1px;
+      background: rgba(0,0,0,0.08);
+      border-radius: 999px;
+    }
+
+    .tiny{
+      font-size: 12px;
+      color: rgba(17,24,39,0.58);
+      margin-top: 10px;
+      text-align:center;
+      line-height: 1.5;
+      font-weight: 520;
+      position: relative;
+      z-index: 2;
+    }
+
+    .reveal{
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 650ms ease, transform 650ms ease;
+    }
+    .reveal.show{
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .btn{
+      border:0;
+      cursor:pointer;
+      padding: 14px 18px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 700;
+      transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease, filter 160ms ease;
+      box-shadow: 0 10px 18px rgba(0,0,0,0.10);
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      white-space: nowrap;
+      position: relative;
+      z-index: 2;
+    }
+    .btn:hover{ transform: translateY(-1px); box-shadow: 0 14px 22px rgba(0,0,0,0.12); }
+    .btn:active{ transform: scale(0.98); }
+    .btn:focus-visible{
+      outline: 3px solid var(--ring);
+      outline-offset: 2px;
+    }
+
+    .btn-green{
+      background: linear-gradient(180deg, #34d399, var(--yes));
+      color: #fff;
+    }
+    .btn-dark{
+      background: rgba(17,24,39,0.90);
+      color:#fff;
+      font-weight: 750;
+    }
+    .btn-soft{
+      background: rgba(255,255,255,0.70);
+      color: var(--ink);
+      border: 1px solid var(--stroke);
+      box-shadow: var(--shadow2);
+    }
+
+    .grid2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+      position: relative;
+      z-index: 2;
+    }
+    @media (max-width: 760px){
+      .grid2{ grid-template-columns: 1fr; }
+    }
+
+    .mini{
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.65);
+      border: 1px solid var(--stroke);
+      box-shadow: var(--shadow2);
+      text-align:left;
+      transition: transform 220ms ease, box-shadow 220ms ease;
+    }
+    .mini:hover{
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(0,0,0,0.09);
+    }
+    .mini b{
+      display:block;
+      margin-bottom:6px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .noteBox{
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.70);
+      border: 1px solid var(--stroke);
+      box-shadow: var(--shadow2);
+      text-align:left;
+      min-height: 280px;
+      display:grid;
+      gap: 10px;
+      margin-top: 14px;
+      position: relative;
+      z-index: 2;
+    }
+    .noteTitle{ font-weight: 800; }
+    .typing{
+      font-weight: 560;
+      letter-spacing: -0.01em;
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+    .cursor{
+      display:inline-block;
+      width: 10px;
+      height: 18px;
+      background: rgba(17,24,39,0.70);
+      margin-left: 6px;
+      border-radius: 3px;
+      transform: translateY(2px);
+      animation: blink 900ms infinite;
+    }
+    @keyframes blink{
+      0%,45%{ opacity: 1; }
+      46%,100%{ opacity: 0; }
+    }
+
+    .buttons-wrap{
+      margin-top: 18px;
+      position:relative;
+      height: 190px;
+      display:grid;
+      place-items:center;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.58);
+      border: 1px dashed rgba(0,0,0,0.14);
+      box-shadow: var(--shadow2);
+      overflow:hidden;
+      position: relative;
+      z-index: 2;
+    }
+    #noBtn{
+      background: linear-gradient(180deg, #fb7185, var(--no));
+      color:white;
+      position:absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      will-change: transform;
+      font-weight: 800;
+    }
+    .hint{
+      margin-top: 10px;
+      font-size: 13px;
+      color: rgba(17,24,39,0.72);
+      min-height: 18px;
+      font-weight: 560;
+      position: relative;
+      z-index: 2;
+    }
+
+    .rageWrap{
+      margin: 12px auto 0;
+      width: min(520px, 92%);
+      border-radius: 999px;
+      padding: 10px 12px;
+      background: rgba(255,255,255,0.65);
+      border: 1px solid var(--stroke);
+      box-shadow: var(--shadow2);
+      text-align:left;
+      position: relative;
+      z-index: 2;
+    }
+    .rageTop{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      font-size: 12px;
+      color: rgba(17,24,39,0.65);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .bar{
+      margin-top: 8px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(17,24,39,0.08);
+      overflow:hidden;
+      position:relative;
+    }
+    .fill{
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(239,68,68,0.55), rgba(239,68,68,0.95));
+      transition: width 200ms ease;
+    }
+
+    .toast{
+      margin: 12px auto 0;
+      width: min(640px, 96%);
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(17,24,39,0.06);
+      border: 1px solid var(--stroke);
+      box-shadow: var(--shadow2);
+      text-align:center;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 220ms ease, transform 220ms ease;
+      position: relative;
+      z-index: 2;
+    }
+    .toast.show{
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .success{
+      display:none;
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(34, 197, 94, 0.10);
+      border: 1px solid rgba(34, 197, 94, 0.22);
+      text-align:left;
+      position: relative;
+      z-index: 2;
+    }
+    .success h2{
+      margin:0 0 10px;
+      text-align:center;
+      font-weight: 900;
+      font-family: Fraunces, ui-serif, Georgia, serif;
+    }
+
+    .pill{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: rgba(17,24,39,0.06);
+      border: 1px solid var(--stroke);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      text-align:center;
+      margin-top: 10px;
+    }
+
+    .stamp{
+      margin: 12px auto 0;
+      width: fit-content;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.70);
+      border: 1px solid rgba(0,0,0,0.10);
+      box-shadow: var(--shadow2);
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 11px;
+    }
+
+    .ticket{
+      display:none;
+      margin-top: 14px;
+      border-radius: 18px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,0.78);
+      box-shadow: var(--shadow2);
+      overflow:hidden;
+      position: relative;
+      z-index: 2;
+    }
+    .ticketTop{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: rgba(17,24,39,0.05);
+      border-bottom: 1px solid var(--stroke);
+    }
+    .ticketTop .left{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+    .ticketTop .right{
+      font-size: 12px;
+      color: rgba(17,24,39,0.65);
+      font-weight: 600;
+    }
+    .ticketBody{
+      padding: 14px;
+      display:grid;
+      gap: 10px;
+    }
+    .ticketRow{
+      display:grid;
+      grid-template-columns: 140px 1fr;
+      gap: 10px;
+      align-items:baseline;
+    }
+    @media (max-width: 520px){
+      .ticketRow{ grid-template-columns: 120px 1fr; }
+    }
+    .ticketKey{
+      font-size: 12px;
+      color: rgba(17,24,39,0.62);
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: 0.10em;
+    }
+    .ticketVal{
+      font-weight: 650;
+      color: rgba(17,24,39,0.88);
+      line-height: 1.45;
+    }
+    .ticketFoot{
+      padding: 12px 14px;
+      border-top: 1px dashed rgba(0,0,0,0.16);
+      text-align:center;
+      font-size: 12px;
+      color: rgba(17,24,39,0.62);
+      font-weight: 600;
+    }
+
+    .photoCard{
+      margin-top: 12px;
+      border-radius: 18px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,0.78);
+      box-shadow: var(--shadow2);
+      overflow:hidden;
+      display:none;
+      position: relative;
+      z-index: 2;
+    }
+    .photoWrap{
+      padding: 12px;
+      display:grid;
+      gap: 10px;
+      place-items:center;
+    }
+    .photo{
+      width: min(540px, 100%);
+      border-radius: 16px;
+      border: 1px solid rgba(0,0,0,0.08);
+      box-shadow: 0 14px 40px rgba(0,0,0,0.14);
+      display:block;
+    }
+    .photoCap{
+      text-align:center;
+      font-weight: 650;
+      color: rgba(17,24,39,0.78);
+      line-height: 1.5;
+      padding: 0 8px;
+      font-size: 13px;
+    }
+
+    .overlay, .commit, .modal{
+      position: fixed;
+      inset:0;
+      display:none;
+      place-items:center;
+      padding: 18px;
+      background: rgba(17,24,39,0.42);
+      backdrop-filter: blur(7px);
+      z-index: 1000;
+    }
+    .overlayCard, .commitCard, .modalCard{
+      width: min(520px, 96vw);
+      border-radius: 22px;
+      background: rgba(255,255,255,0.92);
+      border: 1px solid var(--stroke);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      text-align:center;
+      position: relative;
+      overflow:hidden;
+    }
+    .modalCard{ width: min(720px, 96vw); text-align:left; }
+
+    .loader{
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 4px solid rgba(17,24,39,0.14);
+      border-top-color: rgba(17,24,39,0.70);
+      margin: 10px auto 0;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin{ to{ transform: rotate(360deg); } }
+
+    .commitTitle{
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+      position: relative;
+      z-index: 2;
+      font-family: Fraunces, ui-serif, Georgia, serif;
+    }
+    .commitSub{
+      margin-top: 8px;
+      color: rgba(17,24,39,0.72);
+      font-weight: 600;
+      line-height: 1.55;
+      position: relative;
+      z-index: 2;
+    }
+    .commitBtns{
+      margin-top: 14px;
+      display:flex;
+      gap:10px;
+      justify-content:center;
+      flex-wrap:wrap;
+      position: relative;
+      z-index: 2;
+    }
+
+    .modalTop{
+      display:flex;
+      justify-content: space-between;
+      align-items:center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .modalTitle{
+      font-weight: 900;
+      font-size: 16px;
+      font-family: Fraunces, ui-serif, Georgia, serif;
+    }
+    .lyricsBox{
+      border-radius: 18px;
+      background: rgba(17,24,39,0.04);
+      border: 1px solid var(--stroke);
+      padding: 14px;
+      white-space: pre-wrap;
+      line-height: 1.6;
+      font-weight: 600;
+    }
+    .lyricsNote{
+      margin-top: 10px;
+      font-size: 13px;
+      color: rgba(17,24,39,0.70);
+      font-weight: 650;
+    }
+
+    .confetti{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index:9999;
+      display:none;
+    }
+    .piece{
+      position:absolute;
+      top:-20px;
+      width:10px;
+      height:14px;
+      opacity:0.95;
+      transform: translate3d(0,0,0) rotate(0);
+      animation: fall linear forwards;
+      border-radius: 2px;
+    }
+    @keyframes fall{
+      to{
+        transform: translate3d(var(--drift), 112vh, 0) rotate(620deg);
+        opacity: 1;
+      }
+    }
+
+    .pulseOnce{ animation: heartbeat 780ms ease-in-out 1; transform-origin: center; }
+    @keyframes heartbeat{
+      0%{ transform: scale(1); }
+      16%{ transform: scale(1.03); }
+      30%{ transform: scale(0.99); }
+      46%{ transform: scale(1.05); }
+      62%{ transform: scale(1); }
+      100%{ transform: scale(1); }
+    }
+
+    .clockRow{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:baseline;
+      flex-wrap:wrap;
+      margin-top: 8px;
+    }
+    .countBig{
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      font-family: Fraunces, ui-serif, Georgia, serif;
+    }
+    .clockSmall{
+      font-size: 14px;
+      font-weight: 800;
+      color: rgba(17,24,39,0.70);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="hearts" id="hearts" aria-hidden="true"></div>
+  <div class="confetti" id="confetti"></div>
+
+  <div class="nav" aria-label="Scroll navigation">
+    <a href="#home">Home</a>
+    <a href="#note">Note</a>
+    <a href="#question">Question</a>
+    <a href="#plan">Plan</a>
+  </div>
+
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="overlayCard" role="dialog" aria-modal="true" aria-label="Unlocking surprise">
+      <div style="font-size:18px; font-weight:900; font-family:Fraunces, ui-serif, Georgia, serif;">Ok ok ok ✨</div>
+      <div class="subtle" style="margin-top:6px;">Loading something premium for Anu 💗</div>
+      <div class="loader" aria-hidden="true"></div>
+      <div class="tiny">No spoilers yet 🤭</div>
+    </div>
+  </div>
+
+  <div class="commit" id="commit" aria-hidden="true">
+    <div class="commitCard" role="dialog" aria-modal="true" aria-label="Confirm yes">
+      <div class="commitTitle" id="commitTitle">Ok last step 😌</div>
+      <div class="commitSub" id="commitSub">Pick one. Both are basically Yes. Inder made the rules 🤭</div>
+      <div class="commitBtns">
+        <button class="btn btn-green" id="commitYes" type="button">Yes, obviously ✅</button>
+        <button class="btn btn-soft" id="commitAlt" type="button">I have no choice 😭</button>
+      </div>
+      <div class="tiny">Hint: there is only one outcome 🤭</div>
+    </div>
+  </div>
+
+  <div class="modal" id="lyricsModal" aria-hidden="true">
+    <div class="modalCard" role="dialog" aria-modal="true" aria-label="Lyrics">
+      <div class="modalTop">
+        <div class="modalTitle">Tum Tak energy 🎶</div>
+        <button class="btn btn-dark" id="closeLyrics" type="button">Close</button>
+      </div>
+      <div class="lyricsBox" id="lyricsText"></div>
+      <div class="lyricsNote">Song: <b>Tum Tak</b> 🎧 Singing this for you, Anu 💗</div>
+      <div class="tiny">Ok now keep scrolling, madam 😌</div>
+    </div>
+  </div>
+
+  <section id="home">
+    <div class="wrap">
+      <div class="card reveal">
+        <div class="pageEmojis" aria-hidden="true">
+          <span>💗</span><span>🫶</span><span>✨</span><span>🎀</span><span>🧁</span>
+        </div>
+
+        <div class="emoji" id="homeEmoji" title="tap me 👀">💌</div>
+
+        <h1>Anu, I made a website for you with love</h1>
+        <p class="subtle">A tiny premium corner of the internet that belongs to you and me 💗</p>
+        <p class="tiny">Could I BE any more in love? 😌</p>
+
+        <div class="grid2" style="margin-top:16px;">
+          <div class="mini">
+            <b>House rules 🍓</b>
+            Smile while reading. If you blush, that is your responsibility 🤭
+          </div>
+          <div class="mini">
+            <b>One warning 🎭</b>
+            The No button is dramatic and will run away.
+          </div>
+        </div>
+
+        <div style="margin-top:14px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; align-items:center;">
+          <button class="btn btn-dark" id="lyricsBtn" type="button">Play our lyrics vibe 🎶</button>
+          <a class="btn btn-soft" href="#note" style="text-decoration:none;">Go to the letter 💌</a>
+        </div>
+
+        <div class="divider"></div>
+        <div class="tiny">Made with love by Inder 🌷</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="note">
+    <div class="wrap">
+      <div class="card reveal">
+        <div class="pageEmojis" aria-hidden="true">
+          <span>🍓</span><span>💌</span><span>💞</span><span>🫣</span><span>✨</span>
+        </div>
+
+        <div class="emoji" id="noteEmoji" title="tap me 👀">🎀🧸</div>
+        <h1>A small letter</h1>
+        <p class="subtle">For the cutest girl. Yes I mean you. Do not argue 😌💗</p>
+
+        <div class="noteBox" aria-live="polite">
+          <div class="noteTitle">From Inder to Anu</div>
+          <div class="typing" id="typingText"></div>
+        </div>
+
+        <div class="tiny">Ok now keep going. One question is waiting 🤭💗</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="question">
+    <div class="wrap">
+      <div class="card reveal" id="questionCard">
+        <div class="pageEmojis" aria-hidden="true">
+          <span>👀</span><span>💗</span><span>🧸</span><span>🎭</span><span>😌</span>
+        </div>
+
+        <div class="emoji" id="emoji" title="tap me 5 times 👀">🫣💗</div>
+        <h1 id="title">Anu, will you be my Valentine?</h1>
+        <p class="subtle" id="subtitle">Inder is trying to act normal. He is not normal 🤭</p>
+        <p class="tiny"><i>Disclaimer: try to click the No button. If you can 😌</i></p>
+
+        <div class="buttons-wrap" id="wrap" aria-label="Valentine question">
+          <button class="btn btn-green" id="yesBtn" type="button">Yes</button>
+          <button class="btn" id="noBtn" type="button" aria-label="No (this button is very shy)">No</button>
+        </div>
+
+        <div class="hint" id="hint">Try clicking No if you dare 👀</div>
+
+        <div class="rageWrap" aria-hidden="true">
+          <div class="rageTop">
+            <span>No button rage meter</span>
+            <span id="rageText">0% 😇</span>
+          </div>
+          <div class="bar"><div class="fill" id="rageFill"></div></div>
+        </div>
+
+        <div class="toast" id="toast" role="status" aria-live="polite">Cute warning appears here.</div>
+
+        <div class="success" id="success" aria-live="polite">
+          <h2>Yay. Anu said yes 💖</h2>
+          <p class="subtle" id="successText">Ok. Now you are officially my Valentine 💗</p>
+
+          <div class="stamp">Premium Valentine Edition</div>
+
+          <div class="pill">Be ready at 6:30 pm. Samay Raina show 🎭</div>
+          <div class="pill">After that: A nice dinner surprise 🍽️✨</div>
+
+          <div class="photoCard" id="photoCard">
+            <div class="photoWrap">
+              <img class="photo" id="coupleImg" src="couple.jpg" alt="Inder and Anu photo" />
+              <div class="photoCap">Us. Looking too good. Acting innocent. Not fooling anyone 😌💗</div>
+            </div>
+          </div>
+
+          <div class="ticket" id="ticket">
+            <div class="ticketTop">
+              <div class="left">
+                <span>🎟️</span>
+                <span>Love ticket</span>
+              </div>
+              <div class="right">Valid for Anu only 💗</div>
+            </div>
+
+            <div class="ticketBody">
+              <div class="ticketRow">
+                <div class="ticketKey">Event</div>
+                <div class="ticketVal">Samay Raina</div>
+              </div>
+              <div class="ticketRow">
+                <div class="ticketKey">Meme</div>
+                <div class="ticketVal">Eh kya kutal putal, kya kutal putal</div>
+              </div>
+              <div class="ticketRow">
+                <div class="ticketKey">After</div>
+                <div class="ticketVal">Dinner surprise. No spoilers 🤭</div>
+              </div>
+              <div class="ticketRow">
+                <div class="ticketKey">Rule</div>
+                <div class="ticketVal">You say yes, I handle the rest 💗</div>
+              </div>
+            </div>
+
+            <div class="ticketFoot">If you say the meme line, I will smile and still not reveal the dinner 😌</div>
+          </div>
+
+          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:14px;">
+            <a class="btn btn-dark" href="#plan" style="text-decoration:none;">Scroll to the plan</a>
+            <button class="btn btn-soft" id="icsBtnTop" type="button">Add to my calendar 📅</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="plan">
+    <div class="wrap">
+      <div class="card reveal">
+        <div class="pageEmojis" aria-hidden="true">
+          <span>📅</span><span>🕒</span><span>💗</span><span>✨</span><span>🍰</span>
+        </div>
+
+        <div class="emoji" id="planEmoji" title="tap me 👀">⏳✨</div>
+        <h1 id="planTitle">Countdown</h1>
+        <p class="subtle" id="planSub">The details unlock after you say Yes 💗</p>
+
+        <div class="grid2" style="margin-top:16px;">
+          <div class="mini">
+            <b id="countdownLabel">Date night starts in</b>
+
+            <div class="clockRow">
+              <div class="countBig" id="countdown">Locked</div>
+              <div class="clockSmall" id="liveClock">🕒 --:--:--</div>
+            </div>
+
+            <div class="tiny" id="countdownSub">Target: 14 Feb 2026 at 6:30 pm</div>
+          </div>
+
+          <div class="mini">
+            <b>Premium promise 💌</b>
+            <div class="subtle">Once you say Yes, the plan is locked and the vibes are guaranteed 😌</div>
+
+            <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-start;">
+              <button class="btn btn-dark" id="lyricsBtn2" type="button">Play our lyrics vibe 🎶</button>
+              <button class="btn btn-soft" id="icsBtn" type="button">Add to my calendar 📅</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tiny" id="planFooter">Soft warning: punctual girlfriends get extra dessert energy 🍰</div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    "use strict";
+
+    const ENABLE_TINY_POP_SOUND = true;
+
+    const HER_NAME = "Anu";
+    const YOUR_NAME = "Inder";
+
+    const DATE_NIGHT_DATE = "2026-02-14";
+    const DATE_NIGHT_TIME = "18:30";
+
+    const TYPING_MESSAGE =
+      "Dear Anu,\n\n" +
+      "I made this little website because you are my favorite person.\n" +
+      "And because you look extra cute when you pretend you are not smiling.\n\n" +
+      "I love how we watch cringe shows together and still act like critics.\n" +
+      "And I love how we become foodies hardcore the moment we are together.\n" +
+      "Diet? Gone.\n" +
+      "Self control? Missing.\n" +
+      "Then we start hunting UberEats and DoorDash like it is a national mission.\n\n" +
+      "I love how we do crazy things together and still somehow solve life like a team.\n" +
+      "We laugh, we plan, we fix problems, we enjoy the chaos.\n" +
+      "And suddenly everything feels easier because it is not me alone.\n" +
+      "It is us.\n\n" +
+      "Also yes, our new meme is legendary.\n" +
+      "Eh kya kutal putal, kya kutal putal.\n\n" +
+      "So here I am.\n" +
+      "Asking nicely.\n" +
+      "Will you be my Valentine?\n\n" +
+      "Love,\n" +
+      YOUR_NAME + " 💌";
+
+    const LYRICS =
+`Chala hoon tum tak
+Chalunga tum tak
+Mila hoon tum tak
+Milunga tum tak
+Chala hoon tum tak
+Chalunga tum tak
+Mila hoon tum tak
+Milunga tum tak
+
+Tum tak, tum tak, tum tak,
+Tum tak, tum tak, tum tak, tum tak`;
+
+    const noLines = [
+      "No? Are you sure? 🥺",
+      "Ok but think again. Softly. 😳",
+      "Anu, the No button is nervous 👀",
+      "This is getting personal 💘",
+      "I will pretend I did not see that. Try again 🤭",
+      "Ok fine. I will bribe you with snacks 🍓",
+      "Not you rejecting me in HD 😭",
+      "The universe says click Yes ✨",
+      "Last chance. I am being brave 🌷",
+      "Ok. I am standing here with flowers in my hands 💐"
+    ];
+
+    const toastLines = [
+      "Cute alert: the No button is shy 🧸",
+      "Anu stop doing kutal putal and click Yes 🤭💗",
+      "Fun fact: the Yes button loves you 💗",
+      "Plot twist: you meant Yes 😌",
+      "Ok enough. Click Yes. I am smiling already 🤭",
+      "Premium rule: you can only choose Yes ✨"
+    ];
+
+    const emojiCycle = ["🫣💗","🥺💖","🧸💗","😇💗","✨💖","🎀💗","🍓💞","💐💗","😌💞","🥹💖"];
+
+    const $ = (id) => document.getElementById(id);
+
+    const titleEl = $("title");
+    const subtitleEl = $("subtitle");
+    const emojiEl = $("emoji");
+    const yesBtn = $("yesBtn");
+    const noBtn = $("noBtn");
+    const wrap = $("wrap");
+    const hint = $("hint");
+    const success = $("success");
+    const toast = $("toast");
+    const confetti = $("confetti");
+    const typingText = $("typingText");
+
+    const countdownEl = $("countdown");
+    const countdownSub = $("countdownSub");
+    const liveClockEl = $("liveClock");
+    const planTitle = $("planTitle");
+    const planSub = $("planSub");
+    const countdownLabel = $("countdownLabel");
+    const planFooter = $("planFooter");
+
+    const icsBtn = $("icsBtn");
+    const icsBtnTop = $("icsBtnTop");
+
+    const lyricsModal = $("lyricsModal");
+    const lyricsText = $("lyricsText");
+    const closeLyrics = $("closeLyrics");
+
+    const overlay = $("overlay");
+    const heartsLayer = $("hearts");
+
+    const commit = $("commit");
+    const commitYes = $("commitYes");
+    const commitAlt = $("commitAlt");
+
+    const rageFill = $("rageFill");
+    const rageText = $("rageText");
+
+    const questionCard = $("questionCard");
+    const ticket = $("ticket");
+    const photoCard = $("photoCard");
+    const coupleImg = $("coupleImg");
+
+    lyricsText.textContent = LYRICS;
+
+    let noCount = 0;
+    let toastTimer = null;
+    let countdownTimer = null;
+    let unlocked = false;
+    let heartsTimer = null;
+
+    function openLyrics(){
+      lyricsModal.style.display = "grid";
+      lyricsModal.setAttribute("aria-hidden", "false");
+    }
+    function closeLyricsFn(){
+      lyricsModal.style.display = "none";
+      lyricsModal.setAttribute("aria-hidden", "true");
+    }
+
+    $("lyricsBtn").addEventListener("click", openLyrics);
+    $("lyricsBtn2").addEventListener("click", openLyrics);
+    closeLyrics.addEventListener("click", closeLyricsFn);
+    lyricsModal.addEventListener("click", (e) => {
+      if (e.target === lyricsModal) closeLyricsFn();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape"){
+        closeLyricsFn();
+        if (overlay.style.display === "grid") hideOverlay();
+        if (commit.style.display === "grid") hideCommit();
+      }
+    });
+
+    function typeWriter(text, el, speed){
+      el.innerHTML = "";
+      let i = 0;
+      const cursor = document.createElement("span");
+      cursor.className = "cursor";
+
+      const tick = () => {
+        el.textContent = text.slice(0, i);
+        if (!cursor.parentNode) el.appendChild(cursor);
+        i++;
+        if (i <= text.length) setTimeout(tick, speed);
+        else cursor.remove();
+      };
+      tick();
+    }
+
+    let typedOnce = false;
+    const noteObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting && !typedOnce){
+          typedOnce = true;
+          typeWriter(TYPING_MESSAGE, typingText, 16);
+        }
+      });
+    }, { threshold: 0.35 });
+    noteObserver.observe(document.getElementById("note"));
+
+    const revealEls = document.querySelectorAll(".reveal");
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("show"); });
+    }, { threshold: 0.14 });
+    revealEls.forEach(el => io.observe(el));
+
+    function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+    function getWrapInfo(){
+      const r = wrap.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+      return { r, b };
+    }
+
+    function placeNoButton(x, y){
+      noBtn.style.left = "0px";
+      noBtn.style.top = "0px";
+      noBtn.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${(Math.random()*10-5).toFixed(2)}deg)`;
+    }
+
+    function moveNoButton(){
+      const { r, b } = getWrapInfo();
+      const padding = 14;
+
+      const maxX = r.width - b.width - padding;
+      const maxY = r.height - b.height - padding;
+
+      const x = clamp(padding + Math.random() * maxX, padding, maxX);
+      const y = clamp(padding + Math.random() * maxY, padding, maxY);
+
+      placeNoButton(x, y);
+    }
+
+    function growYesButton(){
+      const scale = Math.min(2.5, 1 + noCount * 0.11);
+      yesBtn.style.transform = `scale(${scale})`;
+      yesBtn.style.boxShadow = "0 18px 30px rgba(34,197,94,0.25)";
+    }
+
+    function makeNoHarder(){
+      if (noCount >= 4){
+        const shrink = Math.max(0.56, 1 - (noCount - 3) * 0.08);
+        noBtn.style.scale = shrink;
+        noBtn.style.opacity = Math.max(0.30, 1 - (noCount - 3) * 0.13);
+      }
+      if (noCount >= 8){
+        noBtn.style.filter = "blur(0.35px)";
+      }
+    }
+
+    function showToast(text){
+      toast.textContent = text;
+      toast.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 1200);
+    }
+
+    function updateRageMeter(){
+      const pct = Math.min(100, noCount * 12);
+      rageFill.style.width = pct + "%";
+      let face = "😇";
+      if (pct >= 25) face = "😳";
+      if (pct >= 50) face = "😤";
+      if (pct >= 75) face = "😈";
+      if (pct >= 100) face = "💥";
+      rageText.textContent = `${pct}% ${face}`;
+    }
+
+    function updateText(){
+      const idx = Math.min(noCount, noLines.length - 1);
+      titleEl.textContent = `${HER_NAME}, will you be my Valentine?`;
+      subtitleEl.textContent = noLines[idx];
+      emojiEl.textContent = emojiCycle[idx % emojiCycle.length];
+
+      hint.textContent =
+        noCount < 3 ? "You can still try clicking No 👀"
+        : noCount < 7 ? "The No button is acting weird. Interesting 🤭"
+        : "Ok the universe wants you to click Yes now ✨";
+    }
+
+    function handleNoAttempt(e){
+      if (e) e.preventDefault();
+      noCount++;
+      updateText();
+      updateRageMeter();
+      moveNoButton();
+      growYesButton();
+      makeNoHarder();
+      showToast(toastLines[noCount % toastLines.length]);
+    }
+
+    noBtn.addEventListener("pointerenter", handleNoAttempt);
+    noBtn.addEventListener("pointerdown", handleNoAttempt);
+    noBtn.addEventListener("click", handleNoAttempt);
+
+    function initNo(){
+      const r = wrap.getBoundingClientRect();
+      const startX = Math.max(14, r.width * 0.62);
+      const startY = Math.max(14, r.height * 0.48);
+      placeNoButton(startX, startY);
+    }
+    window.addEventListener("resize", () => {
+      if (noBtn.style.display !== "none") initNo();
+    });
+    initNo();
+
+    function showOverlay(){
+      overlay.style.display = "grid";
+      overlay.setAttribute("aria-hidden", "false");
+    }
+    function hideOverlay(){
+      overlay.style.display = "none";
+      overlay.setAttribute("aria-hidden", "true");
+    }
+
+    function showCommit(){
+      commit.style.display = "grid";
+      commit.setAttribute("aria-hidden", "false");
+    }
+    function hideCommit(){
+      commit.style.display = "none";
+      commit.setAttribute("aria-hidden", "true");
+    }
+
+    function tinyPop(){
+      if (!ENABLE_TINY_POP_SOUND) return;
+      try{
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(520, ctx.currentTime);
+        g.gain.setValueAtTime(0.0001, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.10, ctx.currentTime + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.08);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start();
+        o.stop(ctx.currentTime + 0.09);
+        o.onended = () => ctx.close();
+      } catch (e) {}
+    }
+
+    function launchConfetti(){
+      confetti.style.display = "block";
+      confetti.innerHTML = "";
+
+      const colors = ["#ff4d6d","#ffd166","#06d6a0","#118ab2","#8338ec","#ff006e"];
+      const pieces = 160;
+
+      for (let i = 0; i < pieces; i++){
+        const div = document.createElement("div");
+        div.className = "piece";
+
+        const sizeW = 6 + Math.random() * 10;
+        const sizeH = 8 + Math.random() * 16;
+        const left = Math.random() * 100;
+        const drift = (Math.random() * 260 - 130).toFixed(0) + "px";
+        const duration = (900 + Math.random() * 900).toFixed(0) + "ms";
+        const delay = (Math.random() * 140).toFixed(0) + "ms";
+
+        div.style.left = left + "vw";
+        div.style.width = sizeW + "px";
+        div.style.height = sizeH + "px";
+        div.style.background = colors[Math.floor(Math.random() * colors.length)];
+        div.style.animationDuration = duration;
+        div.style.animationDelay = delay;
+        div.style.opacity = (0.70 + Math.random() * 0.30).toFixed(2);
+        div.style.setProperty("--drift", drift);
+
+        confetti.appendChild(div);
+      }
+
+      setTimeout(() => { confetti.style.display = "none"; }, 1850);
+    }
+
+    function parseDateTimeLocal(dateStr, timeStr){
+      const parts = dateStr.split("-").map(Number);
+      const t = timeStr.split(":").map(Number);
+      return new Date(parts[0], parts[1] - 1, parts[2], t[0], t[1], 0, 0);
+    }
+    function pad2(n){ return String(n).padStart(2, "0"); }
+    const target = parseDateTimeLocal(DATE_NIGHT_DATE, DATE_NIGHT_TIME);
+
+    function updateCountdown(){
+      if (!unlocked){
+        countdownEl.textContent = "Locked";
+        return;
+      }
+
+      const now = new Date();
+      const diff = target.getTime() - now.getTime();
+
+      if (diff <= 0){
+        countdownEl.textContent = "It is time ✨";
+        return;
+      }
+
+      const totalSeconds = Math.floor(diff / 1000);
+      const days = Math.floor(totalSeconds / (3600 * 24));
+      const hours = Math.floor((totalSeconds % (3600 * 24)) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      countdownEl.textContent = `${days}d ${pad2(hours)}h ${pad2(minutes)}m ${pad2(seconds)}s`;
+    }
+
+    function updateLiveClock(){
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+      if (liveClockEl) liveClockEl.textContent = `🕒 ${hh}:${mm}:${ss}`;
+    }
+    updateLiveClock();
+    setInterval(updateLiveClock, 1000);
+
+    function unlockPlanUI(){
+      planTitle.textContent = "Countdown to 6:30 pm (14 Feb 2026)";
+      planSub.textContent = "You said Yes. Now you get the plan 💗";
+      countdownLabel.textContent = "Date night starts in";
+      countdownSub.textContent = "Target: 14 Feb 2026 at 6:30 pm";
+      planFooter.textContent = "After the show: A nice dinner surprise. No spoilers 🤭";
+
+      updateCountdown();
+      if (countdownTimer) clearInterval(countdownTimer);
+      countdownTimer = setInterval(updateCountdown, 1000);
+    }
+
+    function makeICS(){
+      const start = parseDateTimeLocal(DATE_NIGHT_DATE, DATE_NIGHT_TIME);
+      const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
+
+      function toICSDate(d){
+        const y = d.getFullYear();
+        const m = pad2(d.getMonth() + 1);
+        const da = pad2(d.getDate());
+        const hh = pad2(d.getHours());
+        const mm = pad2(d.getMinutes());
+        const ss = pad2(d.getSeconds());
+        return `${y}${m}${da}T${hh}${mm}${ss}`;
+      }
+
+      const uid = `${Date.now()}@valentine`;
+      const dtstamp = toICSDate(new Date());
+
+      return `BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Inder//Valentine Plan//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:${uid}
+DTSTAMP:${dtstamp}
+DTSTART:${toICSDate(start)}
+DTEND:${toICSDate(end)}
+SUMMARY:Samay Raina show + dinner surprise
+DESCRIPTION:Be ready at 6:30 pm. Show first. Then dinner surprise.
+LOCATION:TBD
+END:VEVENT
+END:VCALENDAR`;
+    }
+
+    function downloadICS(){
+      if (!unlocked){
+        showToast("Say Yes first, then I will add it to your calendar 😌");
+        return;
+      }
+      const blob = new Blob([makeICS()], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "date-night.ics";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    icsBtn.addEventListener("click", downloadICS);
+    icsBtnTop.addEventListener("click", downloadICS);
+
+    function finalizeYesFlow(){
+      unlocked = true;
+
+      questionCard.classList.remove("pulseOnce");
+      void questionCard.offsetWidth;
+      questionCard.classList.add("pulseOnce");
+
+      tinyPop();
+      setTimeout(() => launchConfetti(), 220);
+
+      emojiEl.textContent = "🥰💗";
+      titleEl.textContent = "She said yes";
+      subtitleEl.textContent = `${HER_NAME}, you just made ${YOUR_NAME} the happiest person 💗`;
+
+      success.style.display = "block";
+      ticket.style.display = "block";
+      noBtn.style.display = "none";
+
+      photoCard.style.display = "block";
+      coupleImg.addEventListener("error", () => {
+        photoCard.style.display = "none";
+        showToast("Photo not found. Name it couple.jpg and upload it with index.html 😌");
+      }, { once: true });
+
+      unlockPlanUI();
+      showToast("Ok locked ✅ See you at 6:30 pm 🤭");
+    }
+
+    yesBtn.addEventListener("click", () => {
+      if (unlocked) return;
+      showCommit();
+    });
+
+    function runCommitFlow(){
+      hideCommit();
+      showOverlay();
+      setTimeout(() => {
+        hideOverlay();
+        yesBtn.textContent = "Locked ✅";
+        yesBtn.disabled = true;
+        yesBtn.style.opacity = "0.95";
+        finalizeYesFlow();
+      }, 900);
+    }
+
+    commitYes.addEventListener("click", runCommitFlow);
+    commitAlt.addEventListener("click", runCommitFlow);
+
+    function prefersReducedMotion(){
+      return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+
+    function spawnHeart(){
+      if (prefersReducedMotion()) return;
+
+      const heart = document.createElement("div");
+      heart.className = "heart";
+
+      const symbols = ["💗","💕","💞","✨","🫶"];
+      heart.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+
+      const left = Math.random() * 100;
+      const drift = (Math.random() * 120 - 60).toFixed(0) + "px";
+      const dur = (7000 + Math.random() * 6000).toFixed(0) + "ms";
+      const scale = (1.05 + Math.random() * 1.25).toFixed(2);
+      const rot = (Math.random() * 34 - 17).toFixed(0) + "deg";
+      const op = (0.35 + Math.random() * 0.40).toFixed(2);
+
+      heart.style.left = left + "vw";
+      heart.style.setProperty("--drift", drift);
+      heart.style.setProperty("--scale", scale);
+      heart.style.setProperty("--rot", rot);
+      heart.style.setProperty("--op", op);
+      heart.style.animationDuration = dur;
+      heart.style.fontSize = (18 + Math.random() * 14).toFixed(0) + "px";
+
+      heartsLayer.appendChild(heart);
+
+      const safety = Math.min(16000, Number(dur) + 1200);
+      setTimeout(() => heart.remove(), safety);
+    }
+
+    function startHearts(){
+      if (prefersReducedMotion()) return;
+
+      for (let i = 0; i < 14; i++){
+        setTimeout(spawnHeart, i * 220);
+      }
+      heartsTimer = setInterval(spawnHeart, 360);
+    }
+    startHearts();
+
+    window.addEventListener("visibilitychange", () => {
+      if (document.hidden){
+        if (heartsTimer) clearInterval(heartsTimer);
+        heartsTimer = null;
+      } else {
+        if (!heartsTimer) startHearts();
+      }
+    });
+
+    updateText();
+    updateRageMeter();
+  </script>
+</body>
+</html>
